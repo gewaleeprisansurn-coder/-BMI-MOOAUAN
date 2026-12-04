@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="th">A
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMIหมูอ้วน - วัดค่า BMI</title>
+    <!-- โหลด Tailwind CSS สำหรับจัดรูปแบบที่สวยงามและรองรับทุกหน้าจอ -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทยน่ารักๆ (Kanit และ Mali) จาก Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&family=Mali:wght@500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'pastel-pink': '#FFB7C5',      /* สีหลัก: ชมพูพาสเทล */
+                        'pastel-pink-dark': '#FF8DA1',
+                        'pastel-purple': '#D8B4E2',    /* สีรอง: ม่วงพาสเทล */
+                        'pastel-purple-dark': '#B983CA',
+                        'cream-bg': '#FFFDF5',         /* สีพื้นหลัง: สีครีม */
+                    },
+                    fontFamily: {
+                        'mali': ['Mali', 'cursive'],
+                        'kanit': ['Kanit', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ตั้งค่าฟอนต์และพื้นหลังหลัก */
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: #FFFDF5; /* สีครีม */
+            background-image: radial-gradient(#FFB7C5 1.5px, transparent 1.5px), radial-gradient(#D8B4E2 1.5px, #FFFDF5 1.5px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+        }
+
+        h1, .font-cute {
+            font-family: 'Mali', cursive;
+        }
+
+        /* แอนิเมชันน้องหมูยกดัมเบลและขยับตัว */
+        @keyframes liftDumbbell {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(-8deg); }
+        }
+
+        @keyframes pigBounce {
+            0%, 100% { transform: scaleY(1) translateY(0); }
+            50% { transform: scaleY(0.96) translateY(3px); }
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(10deg); }
+        }
+
+        .animate-dumbbell {
+            transform-origin: 45px 115px;
+            animation: liftDumbbell 1.2s ease-in-out infinite;
+        }
+
+        .animate-pig-body {
+            transform-origin: bottom center;
+            animation: pigBounce 1.2s ease-in-out infinite;
+        }
+
+        .animate-float-1 { animation: floatSlow 3s ease-in-out infinite; }
+        .animate-float-2 { animation: floatSlow 3.5s ease-in-out infinite 0.5s; }
+        .animate-float-3 { animation: floatSlow 4s ease-in-out infinite 1s; }
+
+        /* ซ่อนลูกศรขึ้นลงในช่องกรอกตัวเลข */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-3 sm:p-6 text-gray-700 selection:bg-pastel-pink selection:text-white">
+
+    <!-- หน้าปกแอป (Cover Screen) รองรับทั้งแนวตั้ง (Portrait) และแนวนอน (Landscape) -->
+    <section id="cover-screen" class="relative w-full max-w-md landscape:max-w-3xl bg-gradient-to-b from-[#FFC5D0] to-[#FFDCE3] rounded-[2.5rem] p-6 sm:p-8 shadow-2xl border-8 border-white transition-all duration-500 overflow-hidden flex flex-col justify-between min-h-[540px] landscape:min-h-[380px]">
+        
+        <!-- ลวดลายพื้นตารางสไตล์ห้องออกกำลังกายด้านล่าง -->
+        <div class="absolute bottom-0 left-0 right-0 h-28 landscape:h-24 bg-[#FFF0F3] border-t-4 border-[#F4A6B8]/50 pointer-events-none z-0">
+            <div class="w-full h-full opacity-40" style="background-image: linear-gradient(90deg, #FFB7C5 50%, transparent 50%); background-size: 80px 100%;"></div>
+        </div>
+
+        <!-- ของตกแต่งพื้นหลัง: ผักผลไม้ และเครื่องมือออกกำลังกายลอยรอบๆ -->
+        <div class="pointer-events-none select-none z-0">
+            <!-- ด้านซ้าย -->
+            <span class="absolute top-16 left-5 text-3xl sm:text-4xl animate-float-1 drop-shadow-sm">🥦</span>
+            <span class="absolute top-36 left-4 landscape:left-8 text-2xl sm:text-3xl animate-float-2 drop-shadow-sm">🥕</span>
+            <span class="absolute bottom-24 left-5 landscape:left-10 text-3xl sm:text-4xl animate-float-3 drop-shadow-sm">🟣</span> <!-- ลูกบอลโยคะ -->
+            <span class="absolute bottom-10 left-12 text-2xl sm:text-3xl animate-float-1 drop-shadow-sm">🏋️‍♀️</span>
+            
+            <!-- ด้านขวา -->
+            <span class="absolute top-16 right-6 text-2xl sm:text-3xl animate-float-2 drop-shadow-sm">🍇</span>
+            <span class="absolute top-32 right-4 landscape:right-8 text-3xl sm:text-4xl animate-float-3 drop-shadow-sm">🍎</span>
+            <span class="absolute top-48 right-8 landscape:right-14 text-3xl sm:text-4xl animate-float-1 drop-shadow-sm">🍌</span>
+            <span class="absolute bottom-24 right-5 landscape:right-10 text-2xl sm:text-3xl animate-float-2 drop-shadow-sm">🍓</span>
+            <span class="absolute bottom-10 right-12 text-2xl sm:text-3xl animate-float-3 drop-shadow-sm">🧘‍♀️</span>
+        </div>
+
+        <!-- โครงสร้างเนื้อหาหน้าปก: แนวตั้งเรียงบนลงล่าง / แนวนอนแบ่งซ้าย-ขวา -->
+        <div class="relative z-10 flex-1 flex flex-col landscape:flex-row items-center justify-around gap-4 my-auto">
+            
+            <!-- ฝั่งซ้าย (ในแนวนอน) / ด้านบน (ในแนวตั้ง): โลโก้ชื่อแอป และปุ่มเริ่มคำนวณ -->
+            <div class="flex flex-col items-center text-center landscape:w-1/2">
+                <!-- โลโก้ชื่อแอป BMI หมูอ้วน -->
+                <div class="relative inline-block mb-3">
+                    <div class="flex items-center justify-center gap-2">
+                        <span class="font-cute font-extrabold text-5xl sm:text-6xl text-pastel-purple-dark tracking-wider" style="-webkit-text-stroke: 3px #5C3A42; paint-order: stroke fill; text-shadow: 0 4px 0 #FFFFFF;">
+                            BMI
+                        </span>
+                        <!-- ไอคอนหัวหมูคาดผ้าคาดหัวข้างโลโก้ -->
+                        <span class="text-4xl sm:text-5xl bg-white rounded-full p-1 shadow-md border-2 border-[#5C3A42] animate-bounce">🐷</span>
+                    </div>
+                    <h1 class="font-cute font-extrabold text-4xl sm:text-5xl text-[#5C3A42] -mt-1" style="-webkit-text-stroke: 5px #FFFFFF; paint-order: stroke fill;">
+                        หมูอ้วน
+                    </h1>
+                </div>
+
+                <!-- ปุ่มเริ่มคำนวณ (แสดงตรงนี้ในแนวนอน เพื่อความสมดุล) -->
+                <div class="hidden landscape:flex flex-col items-center mt-3">
+                    <button type="button" onclick="enterApp()"
+                        class="bg-gradient-to-b from-[#B983CA] to-[#9B63AE] hover:from-[#C794D6] hover:to-[#A870BB] active:scale-95 text-white font-cute font-bold text-2xl px-10 py-3 rounded-full shadow-lg border-4 border-white ring-2 ring-[#5C3A42] transition-all duration-200 cursor-pointer">
+                        เริ่มคำนวณ
+                    </button>
+                    <p class="text-xs font-bold text-[#5C3A42] mt-2">คำนวณ BMI ของคุณ</p>
+                </div>
+            </div>
+
+            <!-- ฝั่งขวา (ในแนวนอน) / ตรงกลาง (ในแนวตั้ง): การ์ตูนหมูยืนถือดัมเบลและเชือกกระโดด -->
+            <div class="flex flex-col items-center justify-center landscape:w-1/2">
+                <div class="w-48 h-48 sm:w-56 sm:h-56 landscape:w-52 landscape:h-52 flex items-center justify-center">
+                    <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-lg">
+                        <!-- เงาใต้เท้า -->
+                        <ellipse cx="110" cy="198" rx="48" ry="9" fill="#E598A8" opacity="0.6"/>
+                        
+                        <!-- เส้นเชือกกระโดดที่พื้น -->
+                        <path d="M168 135 Q185 195 135 196 Q95 196 90 185" fill="none" stroke="#4A709A" stroke-width="3.5" stroke-linecap="round"/>
+
+                        <g class="animate-pig-body">
+                            <!-- ขาซ้ายและขวา + รองเท้า/กีบเท้า -->
+                            <rect x="85" y="162" width="18" height="28" rx="8" fill="#FFB7C5" stroke="#5C3A42" stroke-width="3"/>
+                            <path d="M85 182 L103 182 L103 188 Q94 192 85 188 Z" fill="#5C3A42"/>
+                            
+                            <rect x="117" y="162" width="18" height="28" rx="8" fill="#FFB7C5" stroke="#5C3A42" stroke-width="3"/>
+                            <path d="M117 182 L135 182 L135 188 Q126 192 117 188 Z" fill="#5C3A42"/>
+
+                            <!-- กางเกงออกกำลังกายสีฟ้าพลาสเทล -->
+                            <path d="M74 146 Q110 152 146 146 L142 168 Q125 172 110 164 Q95 172 78 168 Z" fill="#89ABE3" stroke="#5C3A42" stroke-width="3" stroke-linejoin="round"/>
+
+                            <!-- ลำตัวและพุงน่ารัก -->
+                            <ellipse cx="110" cy="130" rx="40" ry="34" fill="#FFD1DC" stroke="#5C3A42" stroke-width="3"/>
+                            <!-- สะดือ -->
+                            <path d="M107 138 Q110 141 113 138" fill="none" stroke="#D47A8C" stroke-width="2.5" stroke-linecap="round"/>
+
+                            <!-- เสื้อสปอร์ตบราสีฟ้าพลาสเทล -->
+                            <path d="M77 108 Q110 116 143 108 L145 127 Q110 133 75 127 Z" fill="#89ABE3" stroke="#5C3A42" stroke-width="3" stroke-linejoin="round"/>
+
+                            <!-- แขนซ้ายถือด้ามจับเชือกกระโดด -->
+                            <path d="M143 112 Q165 115 166 132" fill="none" stroke="#5C3A42" stroke-width="13" stroke-linecap="round"/>
+                            <path d="M143 112 Q165 115 166 132" fill="none" stroke="#FFB7C5" stroke-width="7" stroke-linecap="round"/>
+                            <!-- ด้ามจับเชือกกระโดดสีฟ้า -->
+                            <rect x="162" y="122" width="8" height="20" rx="4" fill="#6897D8" stroke="#5C3A42" stroke-width="2.5"/>
+
+                            <!-- หูซ้ายและขวา (พับลงน่ารักๆ) -->
+                            <path d="M72 52 Q52 45 58 68 Q68 65 76 58 Z" fill="#FFB7C5" stroke="#5C3A42" stroke-width="3" stroke-linejoin="round"/>
+                            <path d="M148 52 Q168 45 162 68 Q152 65 144 58 Z" fill="#FFB7C5" stroke="#5C3A42" stroke-width="3" stroke-linejoin="round"/>
+
+                            <!-- หัวหมู -->
+                            <ellipse cx="110" cy="76" rx="42" ry="36" fill="#FFD1DC" stroke="#5C3A42" stroke-width="3"/>
+
+                            <!-- หยดเหงื่อความตั้งใจ -->
+                            <path d="M143 68 Q148 76 143 81 Q138 76 143 68 Z" fill="#A2D2FF" stroke="#5C3A42" stroke-width="2"/>
+
+                            <!-- แก้มชมพู -->
+                            <ellipse cx="80" cy="84" rx="7" ry="4.5" fill="#FF8DA1" opacity="0.7"/>
+                            <ellipse cx="140" cy="84" rx="7" ry="4.5" fill="#FF8DA1" opacity="0.7"/>
+
+                            <!-- ดวงตา -->
+                            <circle cx="91" cy="74" r="4" fill="#5C3A42"/>
+                            <circle cx="129" cy="74" r="4" fill="#5C3A42"/>
+                            <!-- คิ้วมุ่งมั่น -->
+                            <path d="M124 66 Q129 63 134 66" fill="none" stroke="#5C3A42" stroke-width="2.5" stroke-linecap="round"/>
+
+                            <!-- จมูกหมู -->
+                            <ellipse cx="110" cy="83" rx="13" ry="9" fill="#FF9AA2" stroke="#5C3A42" stroke-width="2.5"/>
+                            <circle cx="105" cy="83" r="2.2" fill="#5C3A42"/>
+                            <circle cx="115" cy="83" r="2.2" fill="#5C3A42"/>
+
+                            <!-- ปากยิ้ม -->
+                            <path d="M104 97 Q110 102 116 97" fill="none" stroke="#5C3A42" stroke-width="2.5" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- แขนขวายกดัมเบลสีชมพู -->
+                        <g class="animate-dumbbell">
+                            <path d="M77 112 Q52 122 50 105" fill="none" stroke="#5C3A42" stroke-width="13" stroke-linecap="round"/>
+                            <path d="M77 112 Q52 122 50 105" fill="none" stroke="#FFB7C5" stroke-width="7" stroke-linecap="round"/>
+                            <!-- ดัมเบลสีชมพูพลาสเทล -->
+                            <g transform="translate(28, 92) rotate(-12)">
+                                <rect x="10" y="9" width="24" height="6" rx="2" fill="#FFFDF5" stroke="#5C3A42" stroke-width="2"/>
+                                <rect x="3" y="2" width="9" height="20" rx="4" fill="#FF8DA1" stroke="#5C3A42" stroke-width="2.5"/>
+                                <rect x="32" y="2" width="9" height="20" rx="4" fill="#FF8DA1" stroke="#5C3A42" stroke-width="2.5"/>
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- ส่วนล่างของหน้าปก (แนวตั้งแสดงปุ่มเริ่มคำนวณตรงกลาง + แถบเวอร์ชันและรอยเท้าหมู) -->
+        <div class="relative z-10 flex flex-col items-center mt-2">
+            <!-- ปุ่มเริ่มคำนวณ (แสดงในแนวตั้ง) -->
+            <div class="flex flex-col items-center landscape:hidden mb-3">
+                <button type="button" onclick="enterApp()"
+                    class="bg-gradient-to-b from-[#B983CA] to-[#9B63AE] hover:from-[#C794D6] hover:to-[#A870BB] active:scale-95 text-white font-cute font-bold text-2xl px-12 py-3 rounded-full shadow-lg border-4 border-white ring-2 ring-[#5C3A42] transition-all duration-200 cursor-pointer">
+                    เริ่มคำนวณ
+                </button>
+                <p class="text-sm font-bold text-[#5C3A42] mt-2">คำนวณ BMI ของคุณ</p>
+            </div>
+
+            <!-- แถบมุมล่าง v1.0 และไอคอนรอยเท้าหมู -->
+            <div class="w-full flex items-center justify-between px-2 text-xs font-bold text-[#5C3A42]">
+                <span>v1.0</span>
+                <span class="w-8 h-8 rounded-full bg-white shadow-sm border border-pastel-pink flex items-center justify-center text-base">🐾</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- กล่องหลักของแอปคำนวณ BMI (ซ่อนไว้ก่อน จนกว่าจะกดปุ่ม "เริ่มคำนวณ" บนหน้าปก) -->
+    <main id="app-screen" class="hidden relative w-full max-w-md landscape:max-w-3xl bg-pastel-pink/90 backdrop-blur-sm rounded-[2.5rem] p-5 sm:p-8 shadow-2xl border-4 border-white transition-all duration-300 overflow-hidden">
+        
+        <!-- ปุ่มกลับหน้าปกมุมซ้ายบน -->
+        <button type="button" onclick="backToCover()" title="กลับไปหน้าปก"
+            class="absolute top-4 left-4 z-20 bg-cream-bg/90 hover:bg-white text-gray-700 font-bold text-xs px-3 py-1.5 rounded-full shadow-sm border border-pastel-purple transition-all cursor-pointer flex items-center gap-1">
+            <span>🏠 หน้าปก</span>
+        </button>
+
+        <!-- ของตกแต่งพื้นหลัง: ผักและผลไม้ลอยไปมา -->
+        <div class="pointer-events-none select-none opacity-80">
+            <span class="absolute top-12 left-5 text-2xl sm:text-3xl animate-float-1" title="บรอกโคลี">🥦</span>
+            <span class="absolute top-4 right-5 text-2xl sm:text-3xl animate-float-2" title="แอปเปิล">🍎</span>
+            <span class="absolute bottom-4 left-6 text-2xl sm:text-3xl animate-float-3" title="แครอท">🥕</span>
+            <span class="absolute bottom-4 right-6 text-2xl sm:text-3xl animate-float-1" title="กล้วยหอม">🍌</span>
+        </div>
+
+        <!-- ส่วนหัวของแอป (Header) ตามแบบร่าง -->
+        <header class="text-center mb-4 landscape:mb-3 relative z-10">
+            <div class="inline-block bg-cream-bg px-4 py-1 rounded-full text-xs sm:text-sm font-bold text-pastel-purple-dark shadow-sm mb-1 border border-pastel-purple">
+                🐷 แอป BMIหมูอ้วน
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-bold text-gray-800 tracking-wide drop-shadow-sm">
+                วัดค่า BMI
+            </h1>
+            
+            <!-- ปุ่ม Start up วางใต้หัวข้อตามแบบร่างแนวนอน และกดง่ายในแนวตั้ง -->
+            <div class="mt-2 sm:mt-3">
+                <button id="startup-btn" type="button" 
+                    class="bg-cream-bg hover:bg-white active:scale-95 text-gray-800 font-cute font-bold text-lg sm:text-xl px-8 py-2.5 rounded-full shadow-md border-2 border-pastel-purple-dark transition-all duration-200 inline-flex items-center gap-2 cursor-pointer">
+                    <span>🚀 Start up</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- กล่องแจ้งเตือน (Error Alert Box) แทนการใช้ alert() -->
+        <div id="error-box" class="hidden mb-4 bg-red-100 border-2 border-red-400 text-red-700 px-4 py-2.5 rounded-2xl text-center text-sm font-semibold shadow-sm transition-all animate-pulse">
+            ⚠️ กรุณากรอกน้ำหนักและส่วนสูงให้ครบถ้วนและถูกต้องนะคะ!
+        </div>
+
+        <!-- โครงสร้างหลัก: แนวตั้งเรียงบนลงล่าง / แนวนอน (Landscape) ซ้ายเป็นน้องหมู ขวาเป็นฟอร์มและผลลัพธ์ -->
+        <div class="flex flex-col landscape:flex-row items-center justify-between gap-5 landscape:gap-8 relative z-10">
+            
+            <!-- ส่วนที่ 1: ตัวการ์ตูนหมูออกกำลังกาย (อยู่ด้านล่างในแนวตั้ง, อยู่ด้านซ้ายในแนวนอนตามแบบร่าง) -->
+            <div class="order-2 landscape:order-1 w-full landscape:w-5/12 flex flex-col items-center justify-center bg-cream-bg/70 rounded-3xl p-4 border-2 border-white shadow-inner">
+                <!-- ภาพการ์ตูน SVG น้องหมูใส่ผ้าคาดหัวสีแดงยกดัมเบล ตามภาพวาด -->
+                <div id="pig-mascot-container" class="w-40 h-40 sm:w-48 sm:h-48 flex items-center justify-center">
+                    <svg id="pig-svg" viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+                        <!-- เงาใต้ตัวหมู -->
+                        <ellipse cx="105" cy="185" rx="50" ry="10" fill="#E5C1CD" opacity="0.6"/>
+                        
+                        <!-- กลุ่มลำตัวหมู -->
+                        <g class="animate-pig-body">
+                            <!-- หางม้วนๆ ด้านขวา -->
+                            <path d="M150 145 Q175 135 165 120 Q155 110 165 100" fill="none" stroke="#FF8DA1" stroke-width="5" stroke-linecap="round"/>
+                            
+                            <!-- ขาซ้ายและขวา -->
+                            <rect x="75" y="155" width="20" height="25" rx="10" fill="#FFA3B5" stroke="#5C3A42" stroke-width="3"/>
+                            <rect x="115" y="155" width="20" height="25" rx="10" fill="#FFA3B5" stroke="#5C3A42" stroke-width="3"/>
+
+                            <!-- ลำตัวอ้วนกลม -->
+                            <ellipse id="pig-belly" cx="105" cy="130" rx="48" ry="42" fill="#FFB7C5" stroke="#5C3A42" stroke-width="3.5"/>
+                            <!-- พุงกลมๆ -->
+                            <ellipse cx="105" cy="135" rx="30" ry="25" fill="#FFD1DC"/>
+                            <!-- สะดือ -->
+                            <path d="M102 135 Q105 138 108 135" fill="none" stroke="#D47A8C" stroke-width="2.5" stroke-linecap="round"/>
+
+                            <!-- แขนขวา (เท้าเอว) -->
+                            <path d="M148 115 Q168 125 148 140" fill="none" stroke="#5C3A42" stroke-width="14" stroke-linecap="round"/>
+                            <path d="M148 115 Q168 125 148 140" fill="none" stroke="#FFB7C5" stroke-width="8" stroke-linecap="round"/>
+
+                            <!-- หูซ้ายและขวา -->
+                            <path d="M62 55 Q45 30 75 40 Z" fill="#FF8DA1" stroke="#5C3A42" stroke-width="3" stroke-linejoin="round"/>
+                            <path d="M148 55 Q165 30 135 40 Z" fill="#FF8DA1" stroke="#5C3A42" stroke-width="3" stroke-linejoin="round"/>
+
+                            <!-- หัวหมู -->
+                            <circle cx="105" cy="75" r="42" fill="#FFB7C5" stroke="#5C3A42" stroke-width="3.5"/>
+
+                            <!-- ผ้าคาดหัวออกกำลังกายสีแดง (ตามแบบร่าง!) -->
+                            <path d="M64 62 Q105 52 146 62 L144 50 Q105 40 66 50 Z" fill="#EF4444" stroke="#5C3A42" stroke-width="2.5"/>
+                            <line x1="65" y1="56" x2="145" y2="56" stroke="#FCA5A5" stroke-width="2" stroke-dasharray="6,4"/>
+
+                            <!-- แก้มแดงระเรื่อ -->
+                            <ellipse cx="75" cy="82" rx="8" ry="5" fill="#FF6B8B" opacity="0.6"/>
+                            <ellipse cx="135" cy="82" rx="8" ry="5" fill="#FF6B8B" opacity="0.6"/>
+
+                            <!-- ดวงตา -->
+                            <g id="pig-eyes">
+                                <circle cx="85" cy="72" r="4.5" fill="#3B2328"/>
+                                <circle cx="86.5" cy="70.5" r="1.5" fill="#FFFFFF"/>
+                                <circle cx="125" cy="72" r="4.5" fill="#3B2328"/>
+                                <circle cx="126.5" cy="70.5" r="1.5" fill="#FFFFFF"/>
+                            </g>
+
+                            <!-- จมูกหมู -->
+                            <ellipse cx="105" cy="83" rx="14" ry="10" fill="#FF8DA1" stroke="#5C3A42" stroke-width="2.5"/>
+                            <circle cx="100" cy="83" r="2.5" fill="#5C3A42"/>
+                            <circle cx="110" cy="83" r="2.5" fill="#5C3A42"/>
+
+                            <!-- ปากยิ้มมุ่งมั่น -->
+                            <path id="pig-mouth" d="M98 98 Q105 104 112 98" fill="none" stroke="#5C3A42" stroke-width="2.5" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- แขนซ้ายยกดัมเบลสีดำ (เคลื่อนไหวตลอดเวลา) -->
+                        <g class="animate-dumbbell">
+                            <!-- แขนซ้าย -->
+                            <path d="M62 115 Q40 115 38 95" fill="none" stroke="#5C3A42" stroke-width="14" stroke-linecap="round"/>
+                            <path d="M62 115 Q40 115 38 95" fill="none" stroke="#FFB7C5" stroke-width="8" stroke-linecap="round"/>
+                            <!-- ดัมเบล -->
+                            <g transform="translate(22, 75) rotate(-25)">
+                                <rect x="8" y="10" width="24" height="6" rx="2" fill="#4B5563" stroke="#1F2937" stroke-width="2"/>
+                                <rect x="2" y="3" width="8" height="20" rx="3" fill="#1F2937"/>
+                                <rect x="30" y="3" width="8" height="20" rx="3" fill="#1F2937"/>
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- ป้ายข้อความสถานะข้างน้องหมู -->
+                <div id="pig-speech" class="mt-1 bg-white px-3 py-1.5 rounded-2xl text-xs sm:text-sm font-semibold text-center text-gray-700 shadow-sm border border-pastel-pink">
+                    ฮึบๆ! กรอกข้อมูลแล้วกด Start up เลย! 💪
+                </div>
+            </div>
+
+            <!-- ส่วนที่ 2: ช่องกรอกข้อมูล และ กล่องแสดงผล BMI (อยู่ด้านบนในแนวตั้ง, อยู่ด้านขวาในแนวนอนตามแบบร่าง) -->
+            <div class="order-1 landscape:order-2 w-full landscape:w-7/12 flex flex-col gap-3 sm:gap-4">
+                
+                <!-- ช่องกรอกน้ำหนัก -->
+                <div class="flex flex-col landscape:flex-row landscape:items-center gap-1 landscape:gap-3">
+                    <label for="weight-input" class="font-cute font-bold text-lg sm:text-xl text-gray-800 landscape:w-28 text-center landscape:text-right">
+                        น้ำหนัก
+                    </label>
+                    <div class="relative flex-1">
+                        <input type="number" id="weight-input" step="0.1" min="1" max="500" placeholder="กรอกน้ำหนัก (เช่น 55)"
+                            class="w-full bg-pastel-purple text-gray-900 placeholder-gray-600/80 font-bold text-center text-lg sm:text-xl py-3 px-4 rounded-full border-2 border-pastel-purple-dark focus:outline-none focus:ring-4 focus:ring-white shadow-inner transition-all">
+                        <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-gray-700 bg-white/60 px-2 py-0.5 rounded-full">
+                            kg
+                        </span>
+                    </div>
+                </div>
+
+                <!-- ช่องกรอกส่วนสูง -->
+                <div class="flex flex-col landscape:flex-row landscape:items-center gap-1 landscape:gap-3">
+                    <label for="height-input" class="font-cute font-bold text-lg sm:text-xl text-gray-800 landscape:w-28 text-center landscape:text-right">
+                        ส่วนสูง
+                    </label>
+                    <div class="relative flex-1">
+                        <input type="number" id="height-input" step="0.1" min="30" max="300" placeholder="กรอกส่วนสูง (เช่น 165)"
+                            class="w-full bg-pastel-purple text-gray-900 placeholder-gray-600/80 font-bold text-center text-lg sm:text-xl py-3 px-4 rounded-full border-2 border-pastel-purple-dark focus:outline-none focus:ring-4 focus:ring-white shadow-inner transition-all">
+                        <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-gray-700 bg-white/60 px-2 py-0.5 rounded-full">
+                            cm
+                        </span>
+                    </div>
+                </div>
+
+                <!-- ส่วนแสดงผลค่า BMI (ตัวเลข + ข้อความ + รูปภาพไอคอนผลไม้/สุขภาพ) -->
+                <div class="mt-1 flex flex-col landscape:flex-row landscape:items-center gap-2 landscape:gap-3">
+                    <span class="font-cute font-bold text-lg sm:text-xl text-gray-800 landscape:w-28 text-center landscape:text-right">
+                        ค่า BMI
+                    </span>
+                    
+                    <!-- กล่องแสดงผลลัพธ์ -->
+                    <div id="result-box" class="flex-1 bg-cream-bg rounded-3xl p-3.5 sm:p-4 border-3 border-gray-800 shadow-md flex items-center justify-between gap-3 transition-all duration-300">
+                        <!-- รูปภาพประกอบผลลัพธ์ -->
+                        <div id="result-image" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-pastel-pink/40 flex items-center justify-center text-3xl sm:text-4xl shrink-0 border-2 border-pastel-pink">
+                            🥗
+                        </div>
+                        
+                        <!-- ตัวเลข BMI และ ข้อความแปลผล -->
+                        <div class="flex-1 text-center landscape:text-left">
+                            <div class="flex items-baseline justify-center landscape:justify-start gap-2">
+                                <span id="bmi-number" class="text-2xl sm:text-3xl font-extrabold text-pastel-purple-dark tracking-tight">
+                                    --.--
+                                </span>
+                                <span class="text-xs font-semibold text-gray-500">kg/m²</span>
+                            </div>
+                            <p id="bmi-text" class="text-sm sm:text-base font-bold text-gray-700 mt-0.5">
+                                รอการคำนวณ...
+                            </p>
+                            <p id="bmi-advice" class="text-xs text-gray-500 mt-0.5 line-clamp-2">
+                                ทานผักผลไม้และออกกำลังกายสม่ำเสมอนะคะ
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- แถบแนะนำผักผลไม้เพื่อสุขภาพ (ฟีเจอร์เสริมตามไอเดีย) -->
+                <div class="bg-white/70 rounded-2xl p-2.5 flex items-center justify-around text-xs sm:text-sm font-medium text-gray-700 border border-white">
+                    <span class="flex items-center gap-1">🥦 ผักใบเขียว</span>
+                    <span class="flex items-center gap-1">🍎 แอปเปิล</span>
+                    <span class="flex items-center gap-1">🥕 แครอท</span>
+                    <span class="flex items-center gap-1">🏋️ ออกกำลังกาย</span>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ฟังก์ชันสลับหน้าจอระหว่างหน้าปก (Cover Screen) และหน้าแอปคำนวณ (App Screen)
+        const coverScreen = document.getElementById('cover-screen');
+        const appScreen = document.getElementById('app-screen');
+
+        function enterApp() {
+            coverScreen.classList.add('hidden');
+            appScreen.classList.remove('hidden');
+        }
+
+        function backToCover() {
+            appScreen.classList.add('hidden');
+            coverScreen.classList.remove('hidden');
+        }
+
+        // อ้างอิงองค์ประกอบ DOM ต่างๆ
+        const weightInput = document.getElementById('weight-input');
+        const heightInput = document.getElementById('height-input');
+        const startupBtn = document.getElementById('startup-btn');
+        const errorBox = document.getElementById('error-box');
+        
+        const bmiNumberEl = document.getElementById('bmi-number');
+        const bmiTextEl = document.getElementById('bmi-text');
+        const bmiAdviceEl = document.getElementById('bmi-advice');
+        const resultImageEl = document.getElementById('result-image');
+        const resultBoxEl = document.getElementById('result-box');
+        
+        const pigSpeechEl = document.getElementById('pig-speech');
+        const pigBellyEl = document.getElementById('pig-belly');
+
+        /**
+         * ฟังก์ชันแสดงข้อความแจ้งเตือนเมื่อกรอกข้อมูลไม่ครบหรือไม่ถูกต้อง
+         */
+        function showError(message) {
+            errorBox.textContent = `⚠️ ${message}`;
+            errorBox.classList.remove('hidden');
+            
+            // รีเซ็ตการแสดงผลกลับเป็นค่าเริ่มต้น (ไม่คำนวณ)
+            bmiNumberEl.textContent = '--.--';
+            bmiTextEl.textContent = 'ข้อมูลไม่ถูกต้อง';
+            bmiTextEl.className = 'text-sm sm:text-base font-bold text-red-500 mt-0.5';
+            bmiAdviceEl.textContent = 'กรุณาตรวจสอบตัวเลขน้ำหนักและส่วนสูงอีกครั้ง';
+            resultImageEl.textContent = '❓';
+            pigSpeechEl.textContent = 'เอ๊ะ! กรอกตัวเลขให้ครบก่อนนะอู๊ดๆ 🐷';
+        }
+
+        /**
+         * ฟังก์ชันคำนวณ BMI และอัปเดตหน้าจอ (ข้อความ, รูปภาพ, ตัวเลข และขนาดพุงน้องหมู)
+         */
+        function calculateBMI() {
+            // ซ่อนกล่องแจ้งเตือนก่อนเริ่มตรวจสอบ
+            errorBox.classList.add('hidden');
+
+            const rawWeight = weightInput.value.trim();
+            const rawHeight = heightInput.value.trim();
+
+            // 1. ตรวจสอบว่ากรอกข้อมูลครบหรือไม่
+            if (rawWeight === '' || rawHeight === '') {
+                showError('กรุณากรอกทั้งน้ำหนักและส่วนสูงให้ครบถ้วนค่ะ');
+                return;
+            }
+
+            const weight = parseFloat(rawWeight);
+            const heightCm = parseFloat(rawHeight);
+
+            // 2. ตรวจสอบความถูกต้องของค่าตัวเลข (ต้องมากกว่า 0 และอยู่ในเกณฑ์ที่เป็นไปได้)
+            if (isNaN(weight) || isNaN(heightCm) || weight <= 0 || heightCm <= 0) {
+                showError('น้ำหนักและส่วนสูงต้องมีค่ามากกว่า 0 นะคะ');
+                return;
+            }
+
+            if (weight > 500 || heightCm < 30 || heightCm > 300) {
+                showError('กรุณากรอกน้ำหนัก (1-500 kg) และส่วนสูง (30-300 cm) ให้สมเหตุสมผลค่ะ');
+                return;
+            }
+
+            // 3. คำนวณตามสูตร: BMI = น้ำหนัก(kg) / [ส่วนสูง(cm) / 100]^2
+            const heightM = heightCm / 100;
+            const bmi = weight / (heightM * heightM);
+            
+            // แสดงผลเป็นทศนิยม 2 ตำแหน่ง
+            const bmiFormatted = bmi.toFixed(2);
+            bmiNumberEl.textContent = bmiFormatted;
+
+            // 4. แปลผล BMI ในรูปแบบ ข้อความ, รูปภาพ และปรับท่าทางน้องหมู
+            let categoryText = '';
+            let adviceText = '';
+            let emojiIcon = '';
+            let textColorClass = '';
+            let pigTalk = '';
+            let bellyRadiusX = 48; // ขนาดพุงน้องหมูเริ่มต้น
+
+            if (bmi < 18.50) {
+                categoryText = 'น้ำหนักน้อย / ผอม';
+                adviceText = 'ทานอาหารที่มีประโยชน์ เพิ่มโปรตีนและผลไม้ให้มากขึ้นนะคะ';
+                emojiIcon = '🍌🥛';
+                textColorClass = 'text-blue-600';
+                pigTalk = 'ผอมไปนิดนะ มาเพิ่มกล้ามเนื้อกันเถอะ! 💪';
+                bellyRadiusX = 40; // พุงเล็กลง
+            } else if (bmi >= 18.50 && bmi <= 22.90) {
+                categoryText = 'สมส่วน (สุขภาพดี)';
+                adviceText = 'ยอดเยี่ยมมาก! รักษาหุ่นดีๆ แบบนี้ด้วยผักผลไม้และการออกกำลังกายต่อไปนะ';
+                emojiIcon = '🥗🍎';
+                textColorClass = 'text-green-600';
+                pigTalk = 'หุ่นดีสุดยอดไปเลย! น้องหมูปรบมือให้ 👏🐷';
+                bellyRadiusX = 46; // พุงสมส่วน
+            } else if (bmi >= 23.00 && bmi <= 24.90) {
+                categoryText = 'ท้วม / น้ำหนักเกิน';
+                adviceText = 'เริ่มมีพุงน่ารักแล้ว ลดของหวาน เพิ่มผักใบเขียวและเดินเร็ววันละ 30 นาทีนะ';
+                emojiIcon = '🥦🏃';
+                textColorClass = 'text-yellow-600';
+                pigTalk = 'เริ่มท้วมแล้ว มาขยับร่างกายเบิร์นไขมันกัน! 🔥';
+                bellyRadiusX = 52; // พุงป่องขึ้นนิดหน่อย
+            } else if (bmi >= 25.00 && bmi <= 29.90) {
+                categoryText = 'อ้วน (ระดับ 1)';
+                adviceText = 'เน้นทานผักผลไม้ไม่หวานจัด คุมอาหาร และยกดัมเบลกับน้องหมูทุกวันนะ';
+                emojiIcon = '🥕🏋️';
+                textColorClass = 'text-orange-600';
+                pigTalk = 'ฮึบๆ! มาลดพุงไปพร้อมกับหมูอ้วนกันนะ สู้ๆ! 💦';
+                bellyRadiusX = 58; // พุงอ้วนกลม
+            } else {
+                categoryText = 'อ้วนมาก (ระดับ 2)';
+                adviceText = 'ควรปรับพฤติกรรมการทาน เน้นผักผลไม้ งดของทอด และออกกำลังกายสม่ำเสมอ';
+                emojiIcon = '🍉🚴';
+                textColorClass = 'text-red-600';
+                pigTalk = 'เพื่อสุขภาพที่ดี เริ่มต้นดูแลตัวเองตั้งแต่วันนี้นะ! ❤️';
+                bellyRadiusX = 63; // พุงใหญ่สุด
+            }
+
+            // อัปเดต UI ด้วยผลลัพธ์ที่ได้
+            bmiTextEl.textContent = categoryText;
+            bmiTextEl.className = `text-sm sm:text-base font-bold mt-0.5 ${textColorClass}`;
+            bmiAdviceEl.textContent = adviceText;
+            resultImageEl.textContent = emojiIcon;
+            pigSpeechEl.textContent = pigTalk;
+            
+            // ปรับขนาดพุงน้องหมูให้เข้ากับค่า BMI อย่างน่ารัก
+            pigBellyEl.setAttribute('rx', bellyRadiusX);
+
+            // เพิ่มเอฟเฟกต์เด้งดึ๋งที่กล่องผลลัพธ์
+            resultBoxEl.classList.add('scale-105', 'ring-4', 'ring-pastel-purple');
+            setTimeout(() => {
+                resultBoxEl.classList.remove('scale-105', 'ring-4', 'ring-pastel-purple');
+            }, 300);
+        }
+
+        // ผูก Event เมื่อคลิกปุ่ม Start up
+        startupBtn.addEventListener('click', calculateBMI);
+
+        // รองรับการกดปุ่ม Enter ในช่องกรอกน้ำหนักหรือส่วนสูงเพื่อคำนวณทันที
+        [weightInput, heightInput].forEach(input => {
+            input.addEventListener('keypress', function(event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    calculateBMI();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
